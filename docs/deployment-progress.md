@@ -22,9 +22,9 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - [x] AWS budget alerts (two budgets, email only)
 - [x] IAM user for Terraform with a limited policy
 - [x] CLI profile for that user
-- [ ] S3 state bucket
-- [ ] session-manager-plugin installed
-- [ ] versions.tf, providers.tf, backend.tf, then init and validate
+- [x] S3 state bucket (us-east-1, versioning on)
+- [x] session-manager-plugin installed
+- [x] versions.tf, providers.tf, backend.tf, then init, validate and plan ("No changes")
 
 ## Command log
 
@@ -33,6 +33,9 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - 2026-12-10, console: budgets pixelq-demo-monthly (10 USD, Credit excluded) and pixelq-real-money (1 USD, credits counted), email alerts only
 - 2026-12-13, console: created IAM user pixelq-terraform (no console access) with pixelq-terraform-policy, limited to us-east-1 and names pixelq-demo-*
 - 2026-12-13, WSL: `aws configure --profile pixelq-terraform` (region us-east-1). Checks passed: sts works, no EC2 servers in us-east-1, DynamoDB access denied as expected
+- 2026-12-13, console: S3 state bucket in us-east-1 (versioning on, public access blocked, SSE-S3)
+- 2026-12-13, WSL: installed session-manager-plugin 1.2.896.0
+- 2026-12-13, WSL, infra/terraform: terraform fmt, init, validate, plan. Backend and lock work, plan says "No changes"
 
 ## Problems and open questions
 
@@ -40,3 +43,7 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - Port 80 needs a new `docker-compose.aws.yml` (image: instead of build:).
 - Budget check: pixelq-demo-monthly should show real (pre-credit) spend once the server runs, and pixelq-real-money should stay near 0.
 - Naming rule: everything Terraform creates must be named pixelq-demo-* (log groups /pixelq-demo/*), because the IAM policy only allows those names.
+- terraform init took about 6 minutes (provider download). Later runs should be faster.
+
+## Next
+- Day 2: network files (VPC, public subnet, internet gateway, route table, security group). Spec first, then plan only.
