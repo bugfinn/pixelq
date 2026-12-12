@@ -6,7 +6,7 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 
 ## Decisions
 
-- Region ap-south-1 (Mumbai). Terraform code lives in `infra/terraform/`.
+- Region us-east-1 (N. Virginia). Terraform code lives in `infra/terraform/`.
 - One EC2 instance, Ubuntu 24.04 x86, 30 GB encrypted gp3. Size: t3.medium, kept as a variable.
 - New small VPC with one public subnet and an internet gateway. No NAT, ALB, ECS, RDS, SQS or CloudFront.
 - Access: port 80 from my IP only, plus an SSM Session Manager tunnel. No SSH.
@@ -20,8 +20,8 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - [x] .gitignore rules for Terraform (commit ee6e490)
 - [x] docs/deployment-progress.md
 - [x] AWS budget alerts (two budgets, email only)
-- [ ] IAM user for Terraform with a limited policy
-- [ ] CLI profile for that user
+- [x] IAM user for Terraform with a limited policy
+- [x] CLI profile for that user
 - [ ] S3 state bucket
 - [ ] session-manager-plugin installed
 - [ ] versions.tf, providers.tf, backend.tf, then init and validate
@@ -31,9 +31,12 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - 2026-12-10, WSL: `git switch -c infra/aws-demo` (branch created)
 - 2026-12-10, WSL: `git push -u origin infra/aws-demo` (first push)
 - 2026-12-10, console: budgets pixelq-demo-monthly (10 USD, Credit excluded) and pixelq-real-money (1 USD, credits counted), email alerts only
+- 2026-12-13, console: created IAM user pixelq-terraform (no console access) with pixelq-terraform-policy, limited to us-east-1 and names pixelq-demo-*
+- 2026-12-13, WSL: `aws configure --profile pixelq-terraform` (region us-east-1). Checks passed: sts works, no EC2 servers in us-east-1, DynamoDB access denied as expected
 
 ## Problems and open questions
 
 - Memory is tight: the README asks for about 2 GB free. Check the memory graph in CloudWatch.
 - Port 80 needs a new `docker-compose.aws.yml` (image: instead of build:).
 - Budget check: pixelq-demo-monthly should show real (pre-credit) spend once the server runs, and pixelq-real-money should stay near 0.
+- Naming rule: everything Terraform creates must be named pixelq-demo-* (log groups /pixelq-demo/*), because the IAM policy only allows those names.
