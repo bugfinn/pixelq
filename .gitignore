@@ -153,3 +153,11 @@ api/data/
 
 # Local worker outputs
 data/
+
+# Terraform (PixelQ AWS demo)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+*.tfplan
+crash.log
