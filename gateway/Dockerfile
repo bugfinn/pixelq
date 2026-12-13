@@ -13,14 +13,18 @@ COPY frontend frontend
 RUN pnpm --filter frontend build
 
 # Stage 2: Nginx with only the built files and the config. No Node, no source code.
-FROM nginxinc/nginx-unprivileged:${NGINX_VERSION}-alpine
+FROM nginx/nginx-unprivileged:${NGINX_VERSION}-alpine
 
-# Temporary: the base image still ships brotli-libs, curl, libcurl, libexpat and zlib versions
-# with fixable HIGH/CRITICAL CVEs (found by Trivy). Upgrade just these packages,
-# then go back to the non-root user. Remove this block once the base image has
+# Temporary: the base image still ships older versions of these packages with
+# fixable HIGH/CRITICAL CVEs (found by Trivy). Upgrade just these packages,
+# then go back to the non-root user. nginx itself comes from the base image and
+# is not touched here. Remove packages from this list when the base image has
 # the fixed versions.
 USER root
-RUN apk upgrade --no-cache brotli-libs curl libcurl libexpat zlib
+RUN apk upgrade --no-cache \
+    brotli-libs curl libcurl libexpat zlib \
+    busybox busybox-binsh ssl_client \
+    libcrypto3 libssl3 libxml2 libxslt musl musl-utils
 USER 101
 
 COPY gateway/default.conf /etc/nginx/conf.d/default.conf
