@@ -13,7 +13,7 @@ COPY frontend frontend
 RUN pnpm --filter frontend build
 
 # Stage 2: Nginx with only the built files and the config. No Node, no source code.
-FROM nginxinc/nginx-unprivileged:${NGINX_VERSION}-alpine
+FROM nginx/nginx-unprivileged:${NGINX_VERSION}-alpine
 
 # Temporary: the base image still ships older versions of these packages with
 # fixable HIGH/CRITICAL CVEs (found by Trivy). Upgrade just these packages,

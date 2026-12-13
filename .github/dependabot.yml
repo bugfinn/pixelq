@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # Base images in the Dockerfiles (node, nginx)
+  - package-ecosystem: "docker"
+    directories:
+      - "/api"
+      - "/worker"
+      - "/gateway"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+
+  # Versions of the actions used in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+
+  # npm/pnpm libraries, grouped so you get one PR instead of many
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
