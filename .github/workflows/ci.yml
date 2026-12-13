@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Every Monday 03:00 UTC: fresh rebuild and Trivy scan, so new CVEs show up
+    # on a quiet day and not in the middle of a pull request.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -63,6 +68,8 @@ jobs:
           source: .
           files: docker-compose.yml
           load: true
+          pull: true
+          no-cache: ${{ github.event_name != 'pull_request' }}
           set: |
             api.tags=pixelq-api:latest
             worker.tags=pixelq-worker:latest

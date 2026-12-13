@@ -22,14 +22,14 @@ FROM node:${NODE_VERSION}-slim
 ENV NODE_ENV=production
 WORKDIR /app
 
-# Temporary security fixes (found by Trivy in the base image):
-# - upgrade perl-base, apt and libapt-pkg7.0 to the fixed Debian versions; remove
-#   this when the Node
-#   base image ships it
+# Security fixes (found by Trivy in the base image):
+# - apt-get upgrade installs the fixed Debian versions of every installed
+#   package that has an update (glibc, openssl, zstd, ...). The base image is
+#   rebuilt on its own schedule, so this closes the gap.
 # - remove npm, which the API never runs; its bundled packages (brace-expansion,
 #   ip-address, tar, undici) have fixable HIGH CVEs
 RUN apt-get update \
- && apt-get install -y --only-upgrade --no-install-recommends perl-base apt libapt-pkg7.0 \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
  && rm -rf /var/lib/apt/lists/* \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
  && mkdir -p /data/uploads /data/outputs \
