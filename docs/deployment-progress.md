@@ -36,6 +36,7 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - 2026-12-13, console: S3 state bucket in us-east-1 (versioning on, public access blocked, SSE-S3)
 - 2026-12-13, WSL: installed session-manager-plugin 1.2.896.0
 - 2026-12-13, WSL, infra/terraform: terraform fmt, init, validate, plan. Backend and lock work, plan says "No changes"
+- 2026-12-14, infra/terraform: variables.tf, network.tf, security.tf, outputs.tf written; plan 7 to add; applied with a saved plan (day2.tfplan). VPC, public subnet, internet gateway, route table, security group (no inbound, all outbound).
 
 ## Problems and open questions
 
