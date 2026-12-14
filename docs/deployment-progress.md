@@ -46,5 +46,6 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - Naming rule: everything Terraform creates must be named pixelq-demo-* (log groups /pixelq-demo/*), because the IAM policy only allows those names.
 - terraform init took about 6 minutes (provider download). Later runs should be faster.
 
-## Next
-- Day 2: network files (VPC, public subnet, internet gateway, route table, security group). Spec first, then plan only.
+## Day 2 checklist
+
+- [x] Network files (VPC, public subnet, internet gateway, route table, security group) — spec, plan, and apply (day2.tfplan)
