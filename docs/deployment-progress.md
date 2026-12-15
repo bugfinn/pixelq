@@ -37,6 +37,7 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 - 2026-12-13, WSL: installed session-manager-plugin 1.2.896.0
 - 2026-12-13, WSL, infra/terraform: terraform fmt, init, validate, plan. Backend and lock work, plan says "No changes"
 - 2026-12-14, infra/terraform: variables.tf, network.tf, security.tf, outputs.tf written; plan 7 to add; applied with a saved plan (day2.tfplan). VPC, public subnet, internet gateway, route table, security group (no inbound, all outbound).
+- 2026-12-15, infra/terraform: data.tf, iam.tf, monitoring.tf, terraform.tfvars.example; plan 7 to add, 0 to change, 0 to destroy; applied with a saved plan (day3.tfplan). Ubuntu 24.04 AMI lookup, IAM role + instance profile, CloudWatch log group, SNS topic + email subscription.
 
 ## Problems and open questions
 
@@ -49,3 +50,8 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 ## Day 2 checklist
 
 - [x] Network files (VPC, public subnet, internet gateway, route table, security group) — spec, plan, and apply (day2.tfplan)
+
+
+## Day 3 checklist
+
+- [x] Ubuntu 24.04 AMI lookup, IAM role + instance profile, CloudWatch log group, SNS topic + email subscription — plan and apply (day3.tfplan)
