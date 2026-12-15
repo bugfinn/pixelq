@@ -1,0 +1,8 @@
+# Copy this file to terraform.tfvars and put your own values in it.
+# terraform.tfvars is ignored by Git, so your real values stay private.
+
+alert_email = "you@example.com"
+
+# Optional: your public IP as x.x.x.x/32 opens port 80 to you only.
+# Leave this line commented out to keep port 80 closed.
+# http_allowed_cidr = "203.0.113.10/32"

@@ -12,3 +12,8 @@ variable "http_allowed_cidr" {
 
   }
 }
+
+variable "alert_email" {
+  description = "email address where all the alerts are going to be"
+  type        = string
+}
