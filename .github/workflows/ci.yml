@@ -62,14 +62,16 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Build images (with layer cache)
+      - name: Build images (fresh, no layer cache)
         uses: docker/bake-action@v7
         with:
           source: .
           files: docker-compose.yml
           load: true
+          # Always pull the newest base images and skip the layer cache. The Trivy scan
+          # reads today's list of known bugs, so the packages must be today's too.
           pull: true
-          no-cache: ${{ github.event_name != 'pull_request' }}
+          no-cache: true
           set: |
             api.tags=pixelq-api:latest
             worker.tags=pixelq-worker:latest
