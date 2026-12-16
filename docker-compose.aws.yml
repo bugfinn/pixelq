@@ -1,0 +1,26 @@
+# Used on the AWS demo server only. The server starts the app with:
+#   docker compose -f docker-compose.yml -f docker-compose.aws.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.aws.yml up -d --no-build
+# IMAGE_TAG (the commit SHA) and POSTGRES_PASSWORD come from the .env file.
+
+x-logging: &logging
+  driver: awslogs
+  options:
+    awslogs-region: us-east-1
+    awslogs-group: /pixelq-demo/containers
+    tag: "{{.Name}}"
+
+services:
+  postgres:
+    logging: *logging
+  redis:
+    logging: *logging
+  api:
+    image: public.ecr.aws/p9w4e3a1/pixelq-api:${IMAGE_TAG:?IMAGE_TAG is not set}
+    logging: *logging
+  worker:
+    image: public.ecr.aws/p9w4e3a1/pixelq-worker:${IMAGE_TAG:?IMAGE_TAG is not set}
+    logging: *logging
+  gateway:
+    image: public.ecr.aws/p9w4e3a1/pixelq-gateway:${IMAGE_TAG:?IMAGE_TAG is not set}
+    logging: *logging
