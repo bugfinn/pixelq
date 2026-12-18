@@ -18,3 +18,6 @@ output "log_group_name" {
 output "ubuntu_ami_id" {
   value = data.aws_ssm_parameter.ubuntu_ami.insecure_value
 }
+output "instance_id" {
+  value = aws_instance.app.id
+}

@@ -1,0 +1,48 @@
+#!/bin/bash
+# PixelQ demo server: first-boot setup. Runs once as root.
+set -euxo pipefail
+exec > >(tee -a /var/log/pixelq-bootstrap.log) 2>&1
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y docker.io docker-compose-v2 git curl
+systemctl enable --now docker
+
+# CloudWatch agent: memory and disk metrics
+curl -fsSL -o /tmp/cwagent.deb https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+dpkg -i /tmp/cwagent.deb
+cat > /opt/aws/amazon-cloudwatch-agent/etc/config.json <<'EOF'
+{
+  "agent": { "metrics_collection_interval": 60 },
+  "metrics": {
+    "namespace": "CWAgent",
+    "append_dimensions": { "InstanceId": "$${aws:InstanceId}" },
+    "metrics_collected": {
+      "mem": { "measurement": ["mem_used_percent"] },
+      "disk": { "measurement": ["used_percent"], "resources": ["/"] }
+    }
+  }
+}
+EOF
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/config.json
+
+# App files from GitHub, at exactly the pinned commit
+mkdir -p /opt/pixelq
+cd /opt/pixelq
+git init -q
+git remote add origin https://github.com/bugfinn/pixelq.git
+git fetch --depth 1 origin ${image_sha}
+git checkout -q FETCH_HEAD
+
+# Random database password, made once on this server (hex only, safe in URLs)
+umask 077
+PGPASS=$(openssl rand -hex 24)
+cat > /opt/pixelq/.env <<EOF
+POSTGRES_PASSWORD=$PGPASS
+IMAGE_TAG=${image_sha}
+EOF
+
+# Pull the images and start PixelQ
+docker compose -f docker-compose.yml -f docker-compose.aws.yml pull
+docker compose -f docker-compose.yml -f docker-compose.aws.yml up -d --no-build
+echo "pixelq bootstrap finished"
