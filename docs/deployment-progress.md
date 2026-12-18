@@ -55,3 +55,13 @@ Rule: no `terraform apply` or `terraform destroy` without the owner's approval.
 ## Day 3 checklist
 
 - [x] Ubuntu 24.04 AMI lookup, IAM role + instance profile, CloudWatch log group, SNS topic + email subscription — plan and apply (day3.tfplan)
+
+- Server (pixelq-demo-app, t3.medium, us-east-1) started: 2026-12-18 11:51 UTC (16:51 PKT).
+- Planned destroy: 2026-12-21 around 11:51 UTC (16:51 PKT).
+- Images pinned to commit 4de47dbb5b365c5e9353b280ceb9cfb3a765cfd7. All 5 containers healthy; app tested through the SSM tunnel (local port 8081); container logs in CloudWatch; three alarms (status check, memory, disk) are OK.
+
+## Cleanup at the end (by hand, Terraform does not remove these)
+- terraform destroy (server, alarms, role, log group, topic, network)
+- IAM policy pixelq-demo-ssm-access
+- IAM user pixelq-terraform: access key, policy pixelq-terraform-policy, then the user; remove the local CLI profile
+- S3 state bucket (empty it first, versioning is on)
