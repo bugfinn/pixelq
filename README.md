@@ -148,6 +148,23 @@ API container: pixelq-api-1
 
 HARDENING CHECKS PASSED
 ```
+## AWS deployment (temporary demo)
+
+In December 2026 I ran PixelQ on AWS for about three days, then destroyed it. It is not running now.
+
+- One EC2 `t3.medium` (Ubuntu 24.04) in `us-east-1`, built with Terraform (18 resources, state in S3). The code is in [infra/terraform](infra/terraform).
+- The server pulled the images from ECR Public by commit SHA, using [docker-compose.aws.yml](docker-compose.aws.yml).
+- No inbound ports and no SSH. Access was through an SSM Session Manager tunnel.
+- Container logs, memory and disk metrics in CloudWatch, with three alarms.
+
+| Measured | Result |
+| --- | --- |
+| Idle | CPU about 4%, memory about 14% of 4 GiB |
+| Small usage test | 17 uploads, no `429` responses, CPU about 10%, memory about 16% |
+| Highest CPU | 51% with no users, very likely automatic Ubuntu updates |
+| Cost | About 3 USD, covered by credits |
+
+This was a light usage test, not a load test. The full record is in [docs/deployment-progress.md](docs/deployment-progress.md).
 
 ## Security in short
 
@@ -188,11 +205,11 @@ These are honest gaps, not hidden ones. The longer list, with reasons, is in the
 - The rate limit is per client address as Nginx sees it, and on this setup all local requests look like one address.
 - The gateway can open outbound connections, because it needs one ordinary network for its published port.
 - The hardening script checks the worker and the api, not the gateway, Redis or Postgres.
-- Base images are pinned to a version tag, not to a digest, and some Dockerfile lines (the `perl-base`, `apt` and gateway package upgrades, and removing npm) are temporary fixes for scanner findings. New findings appear from time to time, and the CI scan will stop the build when one does.
+- Base images are pinned to a version tag, not to a digest. The Dockerfiles upgrade system packages at build time, so builds from different days can differ. New findings appear from time to time, and the CI scan stops the build when one does.
 - 16-bit and interlaced PNG files were not tested for memory use.
 - The output can be larger than the input for small files that are already well compressed (a 14 KB PNG became 19 KB in the screenshot above). There is no rule that keeps the original when it is smaller.
 - All measurements are from one machine, and the benchmark was not repeated on Node 26.
-- Out of scope for v1: accounts, S3 storage, animated images, more than one api instance, and any cloud deployment.
+- Out of scope for v1: accounts, S3 storage, animated images, more than one api instance, and a permanent cloud deployment.
 
 ## Project layout and scripts
 
@@ -203,7 +220,8 @@ frontend/   React page (Vite)
 gateway/    Nginx config and the gateway Dockerfile
 packages/   Shared types
 scripts/    smoke test, hardening check, image scan, benchmark, kill demo
-infra/aws/  IAM policies for the ECR Public push (documented)
+infra/aws/       IAM policies for the ECR Public push (documented)
+infra/terraform/ Terraform for the temporary AWS demo
 docs/       architecture, threat model, measurements, benchmark chart, kill demo
 ```
 
@@ -231,7 +249,7 @@ The tests are 43 for the api, 65 for the worker and 13 for the page. `.env.examp
 
 ### CI and published images
 
-Every pull request must pass the `ci` check before it can be merged into `main`. The job lints, type-checks, tests and builds, then builds the three images with layer caching, scans them with Trivy, runs the smoke test and the hardening check, and, on `main` only, pushes the images to ECR Public. They are public and tagged with the full commit SHA (there is no `latest`):
+Every pull request must pass the `ci` check before it can be merged into `main`. The job lints, type-checks, tests and builds, then builds the three images fresh, without a layer cache, the same job also runs every Monday and can be started by hand. Dependabot opens pull requests for base images, GitHub Actions and npm packages. Scans them with Trivy, runs the smoke test and the hardening check, and, on `main` only, pushes the images to ECR Public. They are public and tagged with the full commit SHA (there is no `latest`):
 
 ```text
 public.ecr.aws/p9w4e3a1/pixelq-api
